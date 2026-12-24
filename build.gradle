@@ -60,8 +60,15 @@ platform {
         exclude module: 'jsr305'
         exclude module: 'guice'
     	exclude module: 'slf4j-api'
+        exclude module: 'jspecify'
     }
     bundle "org.yaml:snakeyaml:2.6"
+    // old p2 publisher rejects java.* in Import-Package
+    bundle "org.assertj:assertj-core:3.27.7", {
+        bnd {
+            instruction 'Import-Package', '!java.*, net.bytebuddy.*;version="[1.18,2)", *;resolution:=optional'
+        }
+    }
     bundle "org.jcommander:jcommander:2.0", {
         bnd {
             // override/set the symbolic name
