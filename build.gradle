@@ -30,7 +30,7 @@ repositories {
 
 // project version is also platform feature version default,
 // here uses TestNG version as project version.
-version = '7.12.0'
+version = '7.13.0'
 
 def buildMode = System.getProperty('BUILD_MODE')
 def versionWithQualifier
@@ -61,8 +61,8 @@ platform {
         exclude module: 'guice'
     	exclude module: 'slf4j-api'
     }
-    bundle "org.yaml:snakeyaml:2.2"
-    bundle "org.jcommander:jcommander:1.83", {
+    bundle "org.yaml:snakeyaml:2.6"
+    bundle "org.jcommander:jcommander:2.0", {
         bnd {
             // override/set the symbolic name
             symbolicName = 'com.beust.jcommander'
