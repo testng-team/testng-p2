@@ -1,0 +1,50 @@
+name: Verify site
+
+# too costly for every PR: the run downloads Eclipse
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+    - build.gradle
+    - .agents/skills/release-update-site/scripts/**
+    - .github/workflows/verify-site.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+
+    - name: Set up Gradle
+      # v6 puts caching under Gradle's proprietary terms
+      uses: gradle/actions/setup-gradle@v5
+
+    # a beta qualifier (b...) sorts before the published release (r...)
+    - name: Build release site
+      run: ./gradlew updateSiteZip -DBUILD_MODE=release --stacktrace
+
+    - name: Fetch the latest published site
+      run: |
+        git clone --depth 1 --filter=blob:none --sparse \
+          https://github.com/testng-team/testng-p2-update-site.git "$RUNNER_TEMP/published"
+        cd "$RUNNER_TEMP/published"
+        last_child() { sed -n "s/.*<child location=[\"']\([^\"']*\)[\"'].*/\1/p" "$1" | tail -1; }
+        version=$(last_child compositeContent.xml)
+        git sparse-checkout add "$version"
+        site=$(last_child "$version/compositeContent.xml")
+        site=updatesites/${site##*/}
+        git sparse-checkout add "$site"
+        echo "PUBLISHED=$PWD/$site" >> "$GITHUB_ENV"
+
+    - name: Upgrade Eclipse 2023-09 to the build
+      run: .agents/skills/release-update-site/scripts/verify-site.sh "$PUBLISHED" build/updatesite

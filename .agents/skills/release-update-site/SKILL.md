@@ -75,6 +75,8 @@ It must exit 0. Stop the release otherwise:
 
 It does not cover testng-eclipse or running tests.
 
+The "Verify site" workflow runs the same check on PRs that change `build.gradle`, and on demand.
+
 ## 4. Copy into testng-p2-update-site
 
 Let `U=../testng-p2-update-site`, `Q=<ver>.<qualifier>`.
