@@ -27,7 +27,8 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 
 1. Confirm the release exists: `https://repo1.maven.org/maven2/org/testng/testng/maven-metadata.xml` (`<release>`).
 2. Read `https://repo1.maven.org/maven2/org/testng/testng/<ver>/testng-<ver>.pom` and compare its dependency versions (jcommander, snakeyaml, ...) with the pins in `build.gradle`. Update `bundle` lines that differ. Keep the existing `exclude` entries. If the required Java version changed, update it in `README.md`.
-3. In `build.gradle` set `version = '<ver>'` (no `-SNAPSHOT`; the release build asserts this).
+3. Rebuilding a released version after a build change that alters bundle contents: bump `defaultQualifier` (see `DEV.md`).
+   In `build.gradle` set `version = '<ver>'` (no `-SNAPSHOT`; the release build asserts this).
 4. Branch and PR, following earlier release PRs:
    ```bash
    git switch -c release/<ver>
@@ -51,6 +52,26 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 - `build/category.xml` — read `<qualifier>` from the feature file name (`org.testng.p2.feature_<ver>.<qualifier>.jar`).
 
 Sanity check: `plugins/` has `org.testng_<ver>.<defaultQualifier>.jar`, jcommander, snakeyaml, assertj-core, byte-buddy and their `.source_` jars, and **no** slf4j-api or bsh.
+
+### Verify in Eclipse 2023-09
+
+Required before copying. `<published>` is the child of the latest `<ver>/compositeContent.xml` on the update-site `main`.
+
+```bash
+JAVA_HOME=$(jenv prefix 21) PATH="$(jenv prefix 21)/bin:$PATH" \
+  .agents/skills/release-update-site/scripts/verify-site.sh \
+  ../testng-p2-update-site/updatesites/<published> build/updatesite
+```
+
+The script installs `<published>` into a clean Eclipse 2023-09, upgrades to the build through p2, and resolves the bundles in Equinox. The first run downloads Eclipse (about 424 MB) into `~/.cache/testng-p2/`.
+
+It must exit 0. Stop the release otherwise:
+
+- `FAILED <jar>`: the bundle does not install or resolve.
+- `STALE <jar>`: existing installs keep the old jar. Bump `defaultQualifier` (see `DEV.md`) and rebuild.
+- A director error: the site does not install.
+
+It does not cover testng-eclipse or running tests.
 
 ## 4. Copy into testng-p2-update-site
 
