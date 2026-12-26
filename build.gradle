@@ -36,6 +36,19 @@ defaultTasks 'updateSiteZip'
 
 tasks.named('updateSiteZip') { dependsOn 'clean' }
 
+// the publisher can drop a bundle and still succeed
+tasks.named('updateSite') {
+    doLast {
+        def jar = new java.util.zip.ZipFile(new File(platform.updateSiteDir, 'content.jar'))
+        def content = jar.withCloseable { it.getInputStream(it.getEntry('content.xml')).getText('UTF-8') }
+        def missing = layout.buildDirectory.dir('plugins').get().asFile.list().findAll {
+            def (id, version) = (it - '.jar').split('_')
+            !content.contains("<unit id='${id}' version='${version}'")
+        }
+        assert !missing : "p2 metadata lacks: ${missing}"
+    }
+}
+
 platform {
     bundle "org.testng:testng:${version}", {
     	exclude module: 'ant'
