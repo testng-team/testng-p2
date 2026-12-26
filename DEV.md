@@ -3,6 +3,8 @@ Development
 
 ## Build and release
 
+Building requires JDK 21.
+
 ### Build beta
 
 ```bash

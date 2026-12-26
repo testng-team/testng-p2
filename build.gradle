@@ -1,15 +1,5 @@
-buildscript {
-	repositories {
-        mavenLocal()
-        jcenter()
-        maven {
-            url 'https://oss.sonatype.org/content/repositories/snapshots'
-        }
-	}
-	dependencies {
-		classpath 'org.standardout:bnd-platform:1.7.0'
-        classpath 'biz.aQute.bnd:biz.aQute.bndlib:4.3.1'
-	}
+plugins {
+    id 'org.standardout.bnd-platform' version '3.2.1'
 }
 
 def buildTime() {
@@ -18,14 +8,8 @@ def buildTime() {
 	return df.format(new Date())
 }
 
-apply plugin: 'org.standardout.bnd-platform'
-
 repositories {
 	mavenCentral()
-	jcenter()
-    maven {
-        url 'https://oss.sonatype.org/content/repositories/snapshots'
-    }
 }
 
 // project version is also platform feature version default,
@@ -50,7 +34,58 @@ else {
 
 defaultTasks 'updateSiteZip'
 
-updateSiteZip.dependsOn clean
+tasks.named('updateSiteZip') { dependsOn 'clean' }
+
+// the publisher can succeed with a dropped bundle or a broken jar
+tasks.named('updateSite') {
+    doLast {
+        def site = platform.updateSiteDir
+        def parse = { name ->
+            new java.util.zip.ZipFile(new File(site, "${name}.jar")).withCloseable {
+                new groovy.xml.XmlSlurper().parse(it.getInputStream(it.getEntry("${name}.xml")))
+            }
+        }
+        def jars = { File dir -> dir.list().findAll { it.endsWith('.jar') } as Set }
+        def problems = []
+
+        def units = parse('content').units.unit.collect { "${it.@id}_${it.@version}.jar".toString() } as Set
+        def plugins = jars(new File(site, 'plugins'))
+        jars(layout.buildDirectory.dir('plugins').get().asFile).each {
+            if (!(it in plugins && it in units)) problems << "not published: ${it}"
+        }
+
+        def listed = parse('artifacts').artifacts.artifact.collect { artifact ->
+            def dir = artifact.@classifier == 'org.eclipse.update.feature' ? 'features' : 'plugins'
+            def path = "${dir}/${artifact.@id}_${artifact.@version}.jar".toString()
+            def file = new File(site, path)
+            if (!file.exists()) {
+                problems << "missing file: ${path}"
+                return path
+            }
+            def props = artifact.properties.property.collectEntries { [it.@name.text(), it.@value.text()] }
+            if (props['download.size'] != file.length().toString()) problems << "size mismatch: ${path}"
+            if (props['download.md5'] != file.bytes.md5()) problems << "md5 mismatch: ${path}"
+            try {
+                // ZipFile checks the central directory, ZipInputStream the entries
+                new java.util.zip.ZipFile(file).close()
+                file.withInputStream {
+                    def zip = new java.util.zip.ZipInputStream(it)
+                    while (zip.nextEntry != null) zip.transferTo(OutputStream.nullOutputStream())
+                }
+            } catch (java.util.zip.ZipException e) {
+                problems << "broken jar: ${path}: ${e.message}"
+            }
+            path
+        } as Set
+        ['features', 'plugins'].each { dir ->
+            jars(new File(site, dir)).each {
+                if (!("${dir}/${it}".toString() in listed)) problems << "not in artifacts.xml: ${dir}/${it}"
+            }
+        }
+
+        assert !problems : problems.join('\n')
+    }
+}
 
 platform {
     bundle "org.testng:testng:${version}", {
@@ -75,6 +110,8 @@ platform {
             symbolicName = 'com.beust.jcommander'
             // override/set the bundle name
             bundleName = 'jcommander'
+            // the publisher silently drops bundles that import java.*
+            instruction '-noimportjava', 'true'
         }
     }
 
@@ -88,12 +125,9 @@ platform {
 
     useBndHashQualifiers false
     useFeatureHashQualifiers false
-    defaultQualifier ''
+    // p2 caches by id and version: bump when the toolchain changes wrapped bundles
+    defaultQualifier 'p2r2'
 
     downloadsDir = new File(System.properties['user.home'], '.bnd-eclipse')
     eclipseMirror = 'http://philippkatz.de/eclipse-p2-minimal.tar.gz'
-}
-
-task wrapper(type: Wrapper) {
-	gradleVersion = '2.13'
 }
