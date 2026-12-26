@@ -17,6 +17,8 @@ The raw files of P2 update site is available at https://github.com/testng-team/t
 Installations from those sites keep the cached copy after updating, because its version is unchanged.
 Only the Byte Buddy sources are affected.
 
+To replace the copy, uninstall the TestNG P2 Feature, restart Eclipse, then install it again from the update site.
+
 ## Contributors
 
 * Nick Tan <missedone@gmail.com>

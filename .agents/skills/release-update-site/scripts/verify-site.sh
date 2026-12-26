@@ -5,9 +5,12 @@ set -euo pipefail
 old=$(cd "$1" && pwd)
 new=$(cd "$2" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-# uninstall plus install of one version removes the feature
-[ "$(ls "$old/features")" != "$(ls "$new/features")" ] ||
-  { echo "both sites hold the same feature version; rebuild or pass an older site" >&2; exit 2; }
+# the director also downgrades, and removes the feature when the versions match
+old_feature=$(ls "$old/features")
+new_feature=$(ls "$new/features")
+[ "$old_feature" != "$new_feature" ] &&
+  [ "$(printf '%s\n' "$old_feature" "$new_feature" | sort -V | tail -1)" = "$new_feature" ] ||
+  { echo "$new_feature is not newer than $old_feature" >&2; exit 2; }
 cache=${ECLIPSE_CACHE:-$HOME/.cache/testng-p2/eclipse-2023-09}
 url=https://archive.eclipse.org/technology/epp/downloads/release/2023-09/R/eclipse-rcp-2023-09-R-linux-gtk-x86_64.tar.gz
 feature=org.testng.p2.feature.feature.group
@@ -31,7 +34,7 @@ director() {
   java -jar "$launcher" -application org.eclipse.equinox.p2.director -nosplash -consoleLog \
     -destination "$work/eclipse" -profile "${profile%.profile}" \
     -data "$work/data" -configuration "$work/config" "$@" >"$work/director.log" 2>&1 ||
-    { grep -E "Missing|conflict|failed" "$work/director.log" >&2; exit 1; }
+    { cat "$work/director.log" >&2; exit 1; }
 }
 
 echo "install $old"

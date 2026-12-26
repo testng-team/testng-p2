@@ -68,7 +68,9 @@ The script installs `<published>` into a clean Eclipse 2023-09, upgrades to the 
 It must exit 0. Stop the release otherwise:
 
 - `FAILED <jar>`: the bundle does not install or resolve.
-- `STALE <jar>`: existing installs keep the old jar. Bump `defaultQualifier` (see `DEV.md`) and rebuild.
+- `STALE <jar>`: existing installs keep the old jar.
+  - Name ends in the `defaultQualifier`: bump it (see `DEV.md`) and rebuild.
+  - No qualifier: a bump has no effect. Find why the bytes differ. If the published jar is broken, add it and the recovery steps to "Known issue" in `README.md`, then verify against a site with a good copy.
 - A director error: the site does not install.
 
 It does not cover testng-eclipse or running tests.
