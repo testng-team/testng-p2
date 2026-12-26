@@ -27,7 +27,8 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 
 1. Confirm the release exists: `https://repo1.maven.org/maven2/org/testng/testng/maven-metadata.xml` (`<release>`).
 2. Read `https://repo1.maven.org/maven2/org/testng/testng/<ver>/testng-<ver>.pom` and compare its dependency versions (jcommander, snakeyaml, ...) with the pins in `build.gradle`. Update `bundle` lines that differ. Keep the existing `exclude` entries. If the required Java version changed, update it in `README.md`.
-3. In `build.gradle` set `version = '<ver>'` (no `-SNAPSHOT`; the release build asserts this).
+3. Rebuilding a released version after a build change that alters bundle contents: bump `defaultQualifier` (see `DEV.md`).
+   In `build.gradle` set `version = '<ver>'` (no `-SNAPSHOT`; the release build asserts this).
 4. Branch and PR, following earlier release PRs:
    ```bash
    git switch -c release/<ver>
