@@ -18,9 +18,13 @@ feature=org.testng.p2.feature.feature.group
 # the Linux package works headless on any OS; curl trusts the system certificates
 if [ ! -d "$cache/eclipse" ]; then
   mkdir -p "$cache"
-  curl -fL --retry 3 -o "$cache/eclipse.tar.gz" "$url"
-  tar -xzf "$cache/eclipse.tar.gz" -C "$cache"
-  rm "$cache/eclipse.tar.gz"
+  # move into place only when complete
+  tmp=$(mktemp -d "$cache/tmp.XXXXXX")
+  curl -fL --retry 3 --retry-all-errors -o "$tmp/eclipse.tar.gz" "$url"
+  tar -xzf "$tmp/eclipse.tar.gz" -C "$tmp"
+  mv "$tmp/eclipse" "$cache/eclipse"
+  rm "$tmp/eclipse.tar.gz"
+  rmdir "$tmp"
 fi
 
 work=$(mktemp -d)

@@ -43,7 +43,7 @@ jobs:
         last_child() { sed -n "s/.*<child location=[\"']\([^\"']*\)[\"'].*/\1/p" "$1" | tail -1; }
         # a rebuild compares with its own version, a new version with the latest
         version=$(sed -n "s/^version = '\([^'-]*\).*/\1/p" "$GITHUB_WORKSPACE/build.gradle")
-        grep -qF "location=\"$version\"" compositeContent.xml || version=$(last_child compositeContent.xml)
+        grep -q "location=[\"']$version[\"']" compositeContent.xml || version=$(last_child compositeContent.xml)
         git sparse-checkout add "${version:?no child in compositeContent.xml}"
         site=$(last_child "$version/compositeContent.xml")
         site=${site##*/}
