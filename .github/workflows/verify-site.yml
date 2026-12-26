@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
     - build.gradle
+    - settings.gradle
+    - gradle/wrapper/**
     - .agents/skills/release-update-site/scripts/**
     - .github/workflows/verify-site.yml
 
@@ -39,10 +41,13 @@ jobs:
           https://github.com/testng-team/testng-p2-update-site.git "$RUNNER_TEMP/published"
         cd "$RUNNER_TEMP/published"
         last_child() { sed -n "s/.*<child location=[\"']\([^\"']*\)[\"'].*/\1/p" "$1" | tail -1; }
-        version=$(last_child compositeContent.xml)
-        git sparse-checkout add "$version"
+        # a rebuild compares with its own version, a new version with the latest
+        version=$(sed -n "s/^version = '\([^'-]*\).*/\1/p" "$GITHUB_WORKSPACE/build.gradle")
+        grep -qF "location=\"$version\"" compositeContent.xml || version=$(last_child compositeContent.xml)
+        git sparse-checkout add "${version:?no child in compositeContent.xml}"
         site=$(last_child "$version/compositeContent.xml")
-        site=updatesites/${site##*/}
+        site=${site##*/}
+        site=updatesites/${site:?no child in $version/compositeContent.xml}
         git sparse-checkout add "$site"
         echo "PUBLISHED=$PWD/$site" >> "$GITHUB_ENV"
 
