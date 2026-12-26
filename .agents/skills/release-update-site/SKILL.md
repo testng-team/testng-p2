@@ -20,13 +20,13 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 ## 1. Preconditions
 
 - Working tree of both repos is clean.
-- Build needs **JDK 8** (Gradle 2.13 wrapper; CI uses JDK 8). Check `java -version`.
-  - No sudo: download Azul Zulu 8 tarball into `~/.jdks`, then `jenv add ~/.jdks/<dir>/Contents/Home`. The repo's committed `.java-version` selects JDK 8 via jenv.
+- Build needs **JDK 21** (CI uses JDK 21). Check `java -version`.
+  - No sudo: download Azul Zulu 21 tarball into `~/.jdks`, then `jenv add ~/.jdks/<dir>/Contents/Home`. The repo's committed `.java-version` selects JDK 21 via jenv.
 
 ## 2. Bump the version in testng-p2
 
 1. Confirm the release exists: `https://repo1.maven.org/maven2/org/testng/testng/maven-metadata.xml` (`<release>`).
-2. Read `https://repo1.maven.org/maven2/org/testng/testng/<ver>/testng-<ver>.pom` and compare its dependency versions (jcommander, snakeyaml, ...) with the pins in `build.gradle`. Update `bundle` lines that differ. Keep the existing `exclude` entries.
+2. Read `https://repo1.maven.org/maven2/org/testng/testng/<ver>/testng-<ver>.pom` and compare its dependency versions (jcommander, snakeyaml, ...) with the pins in `build.gradle`. Update `bundle` lines that differ. Keep the existing `exclude` entries. If the required Java version changed, update it in `README.md`.
 3. In `build.gradle` set `version = '<ver>'` (no `-SNAPSHOT`; the release build asserts this).
 4. Branch and PR, following earlier release PRs:
    ```bash

@@ -1,15 +1,5 @@
-buildscript {
-	repositories {
-        mavenLocal()
-        jcenter()
-        maven {
-            url 'https://oss.sonatype.org/content/repositories/snapshots'
-        }
-	}
-	dependencies {
-		classpath 'org.standardout:bnd-platform:1.7.0'
-        classpath 'biz.aQute.bnd:biz.aQute.bndlib:4.3.1'
-	}
+plugins {
+    id 'org.standardout.bnd-platform' version '3.2.1'
 }
 
 def buildTime() {
@@ -18,14 +8,8 @@ def buildTime() {
 	return df.format(new Date())
 }
 
-apply plugin: 'org.standardout.bnd-platform'
-
 repositories {
 	mavenCentral()
-	jcenter()
-    maven {
-        url 'https://oss.sonatype.org/content/repositories/snapshots'
-    }
 }
 
 // project version is also platform feature version default,
@@ -50,7 +34,7 @@ else {
 
 defaultTasks 'updateSiteZip'
 
-updateSiteZip.dependsOn clean
+tasks.named('updateSiteZip') { dependsOn 'clean' }
 
 platform {
     bundle "org.testng:testng:${version}", {
@@ -75,6 +59,8 @@ platform {
             symbolicName = 'com.beust.jcommander'
             // override/set the bundle name
             bundleName = 'jcommander'
+            // the publisher silently drops bundles that import java.*
+            instruction '-noimportjava', 'true'
         }
     }
 
@@ -92,8 +78,4 @@ platform {
 
     downloadsDir = new File(System.properties['user.home'], '.bnd-eclipse')
     eclipseMirror = 'http://philippkatz.de/eclipse-p2-minimal.tar.gz'
-}
-
-task wrapper(type: Wrapper) {
-	gradleVersion = '2.13'
 }
