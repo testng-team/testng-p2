@@ -5,7 +5,7 @@ TestNG P2
 
 The project to generate P2 repo for OSGified TestNG.
 
-The bundles require **Java 11+** at runtime (TestNG 7.13.0).
+The bundles require **Java 11+** at runtime.
 
 The P2 update site is available at: https://testng.org/testng-p2-update-site
 Please raise bug or discussion [here](https://github.com/testng-team/testng-p2/issues).

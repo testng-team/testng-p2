@@ -42,7 +42,8 @@ tasks.named('updateSite') {
         def jar = new java.util.zip.ZipFile(new File(platform.updateSiteDir, 'content.jar'))
         def content = jar.withCloseable { it.getInputStream(it.getEntry('content.xml')).getText('UTF-8') }
         def missing = layout.buildDirectory.dir('plugins').get().asFile.list().findAll {
-            def (id, version) = (it - '.jar').split('_')
+            // ids and qualifiers may contain '_'
+            def (file, id, version) = (it =~ /(.*)_(\d+\.\d+\.\d+.*)\.jar/)[0]
             !content.contains("<unit id='${id}' version='${version}'")
         }
         assert !missing : "p2 metadata lacks: ${missing}"

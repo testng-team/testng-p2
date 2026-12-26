@@ -31,7 +31,7 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 4. Branch and PR, following earlier release PRs:
    ```bash
    git switch -c release/<ver>
-   git add build.gradle
+   git add build.gradle README.md
    git commit -m "feat: update to testng:<ver>"
    git push -u origin HEAD
    gh pr create --base master --title "feat: update to testng:<ver>" --body "..."
@@ -50,7 +50,7 @@ Commit, push, and open PRs only when the user asked for the release. Otherwise s
 - `build/updatesite.zip`
 - `build/category.xml` — read `<qualifier>` from the feature file name (`org.testng.p2.feature_<ver>.<qualifier>.jar`).
 
-Sanity check: `plugins/` has `org.testng_<ver>.jar`, jcommander, jquery, snakeyaml and their `.source_` jars, and **no** slf4j-api or bsh.
+Sanity check: `plugins/` has `org.testng_<ver>.jar`, jcommander, snakeyaml, assertj-core, byte-buddy and their `.source_` jars, and **no** slf4j-api or bsh.
 
 ## 4. Copy into testng-p2-update-site
 
