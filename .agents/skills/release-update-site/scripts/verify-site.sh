@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Upgrade an Eclipse 2023-09 install from the published site to the new one, then resolve the bundles.
-# Usage: verify-site.sh <published-site-dir> <new-site-dir>   (JDK 21 on PATH)
+# Usage: verify-site.sh <published-site-dir> <new-site-dir>   (JDK 21 on PATH, curl 7.71+)
 set -euo pipefail
 old=$(cd "$1" && pwd)
 new=$(cd "$2" && pwd)
