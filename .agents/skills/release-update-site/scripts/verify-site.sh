@@ -16,19 +16,21 @@ url=https://archive.eclipse.org/technology/epp/downloads/release/2023-09/R/eclip
 feature=org.testng.p2.feature.feature.group
 
 # the Linux package works headless on any OS; curl trusts the system certificates
-if [ ! -d "$cache/eclipse" ]; then
+tmp= work=
+trap 'rm -rf ${tmp:+"$tmp"} ${work:+"$work"}' EXIT
+# the marker tells a complete install from an interrupted extraction
+if [ ! -f "$cache/eclipse/.complete" ]; then
   mkdir -p "$cache"
   # move into place only when complete
   tmp=$(mktemp -d "$cache/tmp.XXXXXX")
   curl -fL --retry 3 --retry-all-errors -o "$tmp/eclipse.tar.gz" "$url"
   tar -xzf "$tmp/eclipse.tar.gz" -C "$tmp"
+  touch "$tmp/eclipse/.complete"
+  rm -rf "$cache/eclipse"
   mv "$tmp/eclipse" "$cache/eclipse"
-  rm "$tmp/eclipse.tar.gz"
-  rmdir "$tmp"
 fi
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
 cp -R "$cache/eclipse" "$work/eclipse"
 launcher=$(ls "$work"/eclipse/plugins/org.eclipse.equinox.launcher_*.jar)
 osgi=$(ls "$work"/eclipse/plugins/org.eclipse.osgi_*.jar)

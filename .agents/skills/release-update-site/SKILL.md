@@ -55,7 +55,7 @@ Sanity check: `plugins/` has `org.testng_<ver>.<defaultQualifier>.jar`, jcommand
 
 ### Verify in Eclipse 2023-09
 
-Required before copying. `<published>` is the child of `<ver>/compositeContent.xml` on the update-site `main`; for a new `<ver>`, use the latest version's.
+Required before copying. `<published>` is the path `scripts/select-published.py <update-site> build/updatesite` prints, run on the update-site `main`: the same version for a rebuild, else the highest one below. SNAPSHOT versions are unsupported.
 
 ```bash
 JAVA_HOME=$(jenv prefix 21) PATH="$(jenv prefix 21)/bin:$PATH" \

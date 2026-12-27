@@ -7,6 +7,8 @@ on:
     paths:
     - build.gradle
     - settings.gradle
+    - gradle.properties
+    - gradlew
     - gradle/wrapper/**
     - .agents/skills/release-update-site/scripts/**
     - .github/workflows/verify-site.yml
@@ -21,6 +23,9 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+    - name: Test the published site selection
+      run: python3 -m unittest discover -v -s .agents/skills/release-update-site/scripts
+
     - name: Set up JDK 21
       uses: actions/setup-java@v6
       with:
@@ -31,24 +36,21 @@ jobs:
       # v6 puts caching under Gradle's proprietary terms
       uses: gradle/actions/setup-gradle@v5
 
-    # a beta qualifier (b...) sorts before the published release (r...)
+    # a beta qualifier (b...) sorts before the published release (r...),
+    # and the release build rejects SNAPSHOT versions, so they are unsupported
     - name: Build release site
       run: ./gradlew updateSiteZip -DBUILD_MODE=release --stacktrace
 
-    - name: Fetch the latest published site
+    - name: Fetch the published site to upgrade from
       run: |
-        git clone --depth 1 --filter=blob:none --sparse \
+        git clone --depth 1 --filter=blob:none --no-checkout \
           https://github.com/testng-team/testng-p2-update-site.git "$RUNNER_TEMP/published"
         cd "$RUNNER_TEMP/published"
-        last_child() { sed -n "s/.*<child location=[\"']\([^\"']*\)[\"'].*/\1/p" "$1" | tail -1; }
-        # a rebuild compares with its own version, a new version with the latest
-        version=$(sed -n "s/^version = '\([^'-]*\).*/\1/p" "$GITHUB_WORKSPACE/build.gradle")
-        grep -q "location=[\"']$version[\"']" compositeContent.xml || version=$(last_child compositeContent.xml)
-        git sparse-checkout add "${version:?no child in compositeContent.xml}"
-        site=$(last_child "$version/compositeContent.xml")
-        site=${site##*/}
-        site=updatesites/${site:?no child in $version/compositeContent.xml}
-        git sparse-checkout add "$site"
+        git sparse-checkout set --no-cone '/compositeContent.xml' '/*/compositeContent.xml'
+        git checkout -q
+        site=$("$GITHUB_WORKSPACE/.agents/skills/release-update-site/scripts/select-published.py" \
+          . "$GITHUB_WORKSPACE/build/updatesite")
+        git sparse-checkout add "/$site/"
         echo "PUBLISHED=$PWD/$site" >> "$GITHUB_ENV"
 
     - name: Upgrade Eclipse 2023-09 to the build
