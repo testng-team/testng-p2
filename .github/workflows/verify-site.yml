@@ -53,5 +53,12 @@ jobs:
         git sparse-checkout add "/$site/"
         echo "PUBLISHED=$PWD/$site" >> "$GITHUB_ENV"
 
+    # the path and release match verify-site.sh
+    - name: Cache Eclipse 2023-09
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/testng-p2/eclipse-2023-09
+        key: eclipse-rcp-2023-09-R-${{ runner.os }}-${{ runner.arch }}
+
     - name: Upgrade Eclipse 2023-09 to the build
       run: .agents/skills/release-update-site/scripts/verify-site.sh "$PUBLISHED" build/updatesite
