@@ -97,7 +97,7 @@ platform {
     	exclude module: 'slf4j-api'
         exclude module: 'jspecify'
     }
-    bundle "org.yaml:snakeyaml:2.6"
+    bundle "org.yaml:snakeyaml:2.7"
     // old p2 publisher rejects java.* in Import-Package
     bundle "org.assertj:assertj-core:3.27.7", {
         bnd {
