@@ -104,7 +104,7 @@ platform {
             instruction 'Import-Package', '!java.*, net.bytebuddy.*;version="[1.18,2)", *;resolution:=optional'
         }
     }
-    bundle "org.jcommander:jcommander:2.0", {
+    bundle "org.jcommander:jcommander:3.0", {
         bnd {
             // override/set the symbolic name
             symbolicName = 'com.beust.jcommander'
