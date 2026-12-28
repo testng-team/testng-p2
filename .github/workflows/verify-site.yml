@@ -34,7 +34,7 @@ jobs:
 
     - name: Set up Gradle
       # v6 puts caching under Gradle's proprietary terms
-      uses: gradle/actions/setup-gradle@v5
+      uses: gradle/actions/setup-gradle@v6
 
     # a beta qualifier (b...) sorts before the published release (r...),
     # and the release build rejects SNAPSHOT versions, so they are unsupported
