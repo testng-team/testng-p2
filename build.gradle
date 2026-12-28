@@ -1,5 +1,5 @@
 plugins {
-    id 'org.standardout.bnd-platform' version '3.2.1'
+    id 'org.standardout.bnd-platform' version '4.0.0'
 }
 
 def buildTime() {
